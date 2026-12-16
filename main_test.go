@@ -33,6 +33,15 @@ func (errWriter) Write([]byte) (int, error) {
 }
 
 func TestRun(t *testing.T) {
+	const help = `Copy an image file to the clipboard
+
+Usage:
+  napy [-h] <image>
+
+Flags:
+  -h, --help   help for napy
+`
+
 	tests := []struct {
 		name       string
 		args       []string
@@ -44,7 +53,12 @@ func TestRun(t *testing.T) {
 		wantStderr string
 	}{
 		{name: "success", args: []string{"a"}, wantStdout: "image copied to clipboard\n"},
-		{name: "usage error", wantCode: 1, wantStderr: "usage: napy <image>\n"},
+		{name: "usage error", wantCode: 1, wantStderr: "usage: napy [-h] <image>\n"},
+		{
+			name:       "completion is a file",
+			args:       []string{"completion"},
+			wantStdout: "image copied to clipboard\n",
+		},
 		{
 			name:       "copy error",
 			args:       []string{"a"},
@@ -60,7 +74,32 @@ func TestRun(t *testing.T) {
 			wantCode:   1,
 			wantStderr: "interrupted\n",
 		},
-		{name: "write error", args: []string{"a"}, writeErr: true, wantCode: 1},
+		{
+			name:       "write error",
+			args:       []string{"a"},
+			writeErr:   true,
+			wantCode:   1,
+			wantStderr: "image copied to clipboard, but failed to write message\nwrite\n",
+		},
+		{name: "short help", args: []string{"-h"}, wantStdout: help},
+		{name: "long help", args: []string{"--help"}, wantStdout: help},
+		{
+			name:       "end of options",
+			args:       []string{"--", "a"},
+			wantStdout: "image copied to clipboard\n",
+		},
+		{
+			name:       "unknown flag",
+			args:       []string{"--x", "a"},
+			wantCode:   1,
+			wantStderr: "unknown flag: --x\nusage: napy [-h] <image>\n",
+		},
+		{
+			name:       "option after operand",
+			args:       []string{"a", "-h"},
+			wantCode:   1,
+			wantStderr: "usage: napy [-h] <image>\n",
+		},
 	}
 
 	for _, tt := range tests {
@@ -70,7 +109,7 @@ func TestRun(t *testing.T) {
 					return path, nil
 				},
 				stat: func(path string) (fs.FileInfo, error) {
-					return fstest.MapFS{"a": {}}.Stat(path)
+					return fstest.MapFS{"a": {}, "completion": {}}.Stat(path)
 				},
 				open: func(path string) (io.ReadCloser, error) {
 					return io.NopCloser(strings.NewReader("GIF89a")), nil
@@ -92,7 +131,8 @@ func TestRun(t *testing.T) {
 				cancel()
 			}
 
-			code := run(ctx, c, tt.args, out, &stderr)
+			// @NOTE: cobra reads os.Args when given a nil slice.
+			code := run(ctx, c, append([]string{}, tt.args...), out, &stderr)
 
 			if code != tt.wantCode {
 				t.Errorf("got code %d, want %d", code, tt.wantCode)
@@ -147,12 +187,12 @@ func TestCopierCopy(t *testing.T) {
 			content:  png + strings.Repeat("a", 1024),
 			clipType: "«class PNGf»",
 		},
-		{name: "no argument", wantErr: errUsage, wantMsg: "usage: napy <image>"},
+		{name: "no argument", wantErr: errUsage, wantMsg: "usage: napy [-h] <image>"},
 		{
 			name:    "too many arguments",
 			args:    []string{"a", "b"},
 			wantErr: errUsage,
-			wantMsg: "usage: napy <image>",
+			wantMsg: "usage: napy [-h] <image>",
 		},
 		{
 			name:    "stat error",

@@ -14,6 +14,8 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+
+	"github.com/spf13/cobra"
 )
 
 // @NOTE: Do not embed the path into the script; pass it via argv to avoid AppleScript injection.
@@ -27,7 +29,10 @@ var clipboardTypes = map[string]string{
 	"image/gif":  "GIF picture",
 }
 
-var errUsage = errors.New("usage: napy <image>")
+var (
+	errUsage  = errors.New("usage: napy [-h] <image>")
+	errReport = errors.New("image copied to clipboard, but failed to write message")
+)
 
 type copier struct {
 	abs     func(path string) (string, error)
@@ -61,22 +66,56 @@ func newCopier() copier {
 }
 
 func run(ctx context.Context, c copier, args []string, stdout, stderr io.Writer) int {
-	out, msg, code := stdout, "image copied to clipboard", 0
-	if err := c.Copy(ctx, args); err != nil {
-		out, code = stderr, 1
-		switch {
-		case errors.Is(err, errUsage):
-			msg = err.Error()
-		case errors.Is(err, context.Canceled):
-			msg = "interrupted"
-		default:
-			msg = "failed to copy image to clipboard: " + err.Error()
-		}
+	cmd := newCommand(c)
+	cmd.SetArgs(args)
+	cmd.SetOut(stdout)
+	cmd.SetErr(stderr)
+
+	err := cmd.ExecuteContext(ctx)
+	if err == nil {
+		return 0
 	}
-	if _, err := fmt.Fprintln(out, msg); err != nil {
+
+	var msg string
+	switch {
+	case errors.Is(err, errUsage), errors.Is(err, errReport):
+		msg = err.Error()
+	case errors.Is(err, context.Canceled):
+		msg = "interrupted"
+	default:
+		msg = "failed to copy image to clipboard: " + err.Error()
+	}
+	if _, err := fmt.Fprintln(stderr, msg); err != nil {
 		return 1
 	}
-	return code
+	return 1
+}
+
+func newCommand(c copier) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:                   "napy [-h] <image>",
+		Short:                 "Copy an image file to the clipboard",
+		DisableFlagsInUseLine: true,
+		SilenceErrors:         true,
+		SilenceUsage:          true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := c.Copy(cmd.Context(), args); err != nil {
+				return err
+			}
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "image copied to clipboard"); err != nil {
+				return errors.Join(errReport, err)
+			}
+			return nil
+		},
+	}
+	// @NOTE: Without this, a "completion" argument runs cobra's subcommand instead of naming a file.
+	cmd.CompletionOptions.DisableDefaultCmd = true
+	// @NOTE: POSIX requires options to precede operands.
+	cmd.Flags().SetInterspersed(false)
+	cmd.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
+		return errors.Join(err, errUsage)
+	})
+	return cmd
 }
 
 func (c copier) Copy(ctx context.Context, args []string) error {
