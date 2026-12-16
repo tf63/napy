@@ -66,6 +66,7 @@
 ## Allowed Commands
 
 - `Bash` コマンドは以下のものだけ許可されています
+- `git` に `-C` オプションを付けることを禁止します
 
 ```bash
 # Read-only Operations

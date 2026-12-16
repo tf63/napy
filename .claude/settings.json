@@ -54,6 +54,7 @@
       "Read(./.env.*)",
       "Agent(Plan)",
       "Agent(Explore)",
+      "Agent(WebFetch)",
       "Agent(claude)",
       "Agent(statusline-setup)",
       "Agent(claude-code-guide)",

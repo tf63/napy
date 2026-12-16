@@ -12,6 +12,7 @@ disallowedTools: [
     ExitWorktree
     TeamCreate
     WebSearch,
+    WebFetch,
   ]
 hooks:
   PreToolUse:
