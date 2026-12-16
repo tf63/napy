@@ -1,5 +1,6 @@
 [tools]
 go = "1.27.5"
+goreleaser = "2.20.6"
 "npm:commitlint" = "19.8.1"
 "npm:lefthook" = "1.11.14"
 "npm:oxfmt" = "0.68.0"
