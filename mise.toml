@@ -1,0 +1,28 @@
+[tools]
+go = "1.27.5"
+"npm:commitlint" = "19.8.1"
+"npm:lefthook" = "1.11.14"
+"npm:oxfmt" = "0.68.0"
+"go:github.com/tf63/vetol/cmd/vetol" = "v0.1.0"
+
+[hooks]
+postinstall = "lefthook install"
+
+[tasks]
+# general
+format = 'oxfmt .'
+format-check = 'oxfmt --check .'
+
+# go
+install-tools.run = [
+  "go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0",
+  "go install golang.org/x/tools/gopls@v0.21.1",
+  "go install github.com/go-delve/delve/cmd/dlv@v1.26.0",
+]
+
+# claude
+claude-coding = "claude --agent coding-agent --effort low --permission-mode auto"
+
+# git
+setup-worktree = ".claude/scripts/setup_worktree.sh"
+remove-worktree = ".claude/scripts/remove_worktree.sh"
