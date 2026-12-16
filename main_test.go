@@ -36,10 +36,11 @@ func TestRun(t *testing.T) {
 	const help = `Copy an image file to the clipboard
 
 Usage:
-  napy [-h] <image>
+  napy [-h] [-v] <image>
 
 Flags:
-  -h, --help   help for napy
+  -h, --help      help for napy
+  -v, --version   version for napy
 `
 
 	tests := []struct {
@@ -53,7 +54,9 @@ Flags:
 		wantStderr string
 	}{
 		{name: "success", args: []string{"a"}, wantStdout: "image copied to clipboard\n"},
-		{name: "usage error", wantCode: 1, wantStderr: "usage: napy [-h] <image>\n"},
+		{name: "usage error", wantCode: 1, wantStderr: "usage: napy [-h] [-v] <image>\n"},
+		{name: "short version", args: []string{"-v"}, wantStdout: "napy version v1.2.3\n"},
+		{name: "long version", args: []string{"--version"}, wantStdout: "napy version v1.2.3\n"},
 		{
 			name:       "completion is a file",
 			args:       []string{"completion"},
@@ -92,13 +95,13 @@ Flags:
 			name:       "unknown flag",
 			args:       []string{"--x", "a"},
 			wantCode:   1,
-			wantStderr: "unknown flag: --x\nusage: napy [-h] <image>\n",
+			wantStderr: "unknown flag: --x\nusage: napy [-h] [-v] <image>\n",
 		},
 		{
 			name:       "option after operand",
 			args:       []string{"a", "-h"},
 			wantCode:   1,
-			wantStderr: "usage: napy [-h] <image>\n",
+			wantStderr: "usage: napy [-h] [-v] <image>\n",
 		},
 	}
 
@@ -132,7 +135,7 @@ Flags:
 			}
 
 			// @NOTE: cobra reads os.Args when given a nil slice.
-			code := run(ctx, c, append([]string{}, tt.args...), out, &stderr)
+			code := run(ctx, c, "v1.2.3", append([]string{}, tt.args...), out, &stderr)
 
 			if code != tt.wantCode {
 				t.Errorf("got code %d, want %d", code, tt.wantCode)
@@ -187,12 +190,12 @@ func TestCopierCopy(t *testing.T) {
 			content:  png + strings.Repeat("a", 1024),
 			clipType: "«class PNGf»",
 		},
-		{name: "no argument", wantErr: errUsage, wantMsg: "usage: napy [-h] <image>"},
+		{name: "no argument", wantErr: errUsage, wantMsg: "usage: napy [-h] [-v] <image>"},
 		{
 			name:    "too many arguments",
 			args:    []string{"a", "b"},
 			wantErr: errUsage,
-			wantMsg: "usage: napy [-h] <image>",
+			wantMsg: "usage: napy [-h] [-v] <image>",
 		},
 		{
 			name:    "stat error",
