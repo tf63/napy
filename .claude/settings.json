@@ -25,6 +25,7 @@
       "Bash(go doc:*)",
       "Bash(go list:*)",
       "Bash(go test:*)",
+      "Bash(go tool cover)",
       "Bash(go build:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
