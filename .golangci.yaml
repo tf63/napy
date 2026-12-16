@@ -29,7 +29,6 @@ formatters:
     - gofumpt
     - goimports
     - golines
-    - swaggo
 #
 # issues:
 #     max-issues-per-linter: 50 # Maximum issues count per one linter.

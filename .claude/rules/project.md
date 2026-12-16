@@ -2,6 +2,5 @@
 
 ## Directory
 
-- `cmd/main.go`: CLIのエントリ
-- `internal/`: パッケージのコード
-- `tests/`: e2eテスト
+- `main.go`: CLIのエントリ
+- `main_test.go`: `main.go` のテスト

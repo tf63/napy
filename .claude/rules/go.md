@@ -162,22 +162,6 @@ if err := g.Wait(); err != nil {
 }
 ```
 
-## slog
-
-- logよりもslogを使用しなさい
-
-```go
-// NG
-log.Printf("user_id=%s action=%s", userID, action)
-
-// OK
-slog.Info(
-    "user action",
-    "user_id", userID,
-    "action", action,
-)
-```
-
 ## utility
 
 ```go
