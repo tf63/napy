@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -30,7 +31,7 @@ var clipboardTypes = map[string]string{
 }
 
 var (
-	errUsage  = errors.New("usage: napy [-h] <image>")
+	errUsage  = errors.New("usage: napy [-h] [-v] <image>")
 	errReport = errors.New("image copied to clipboard, but failed to write message")
 )
 
@@ -43,7 +44,11 @@ type copier struct {
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	code := run(ctx, newCopier(), os.Args[1:], os.Stdout, os.Stderr)
+	version := ""
+	if info, ok := debug.ReadBuildInfo(); ok {
+		version = info.Main.Version
+	}
+	code := run(ctx, newCopier(), version, os.Args[1:], os.Stdout, os.Stderr)
 	stop()
 	os.Exit(code)
 }
@@ -65,8 +70,14 @@ func newCopier() copier {
 	}
 }
 
-func run(ctx context.Context, c copier, args []string, stdout, stderr io.Writer) int {
-	cmd := newCommand(c)
+func run(
+	ctx context.Context,
+	c copier,
+	version string,
+	args []string,
+	stdout, stderr io.Writer,
+) int {
+	cmd := newCommand(c, version)
 	cmd.SetArgs(args)
 	cmd.SetOut(stdout)
 	cmd.SetErr(stderr)
@@ -91,9 +102,10 @@ func run(ctx context.Context, c copier, args []string, stdout, stderr io.Writer)
 	return 1
 }
 
-func newCommand(c copier) *cobra.Command {
+func newCommand(c copier, version string) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:                   "napy [-h] <image>",
+		Use:                   "napy [-h] [-v] <image>",
+		Version:               version,
 		Short:                 "Copy an image file to the clipboard",
 		DisableFlagsInUseLine: true,
 		SilenceErrors:         true,

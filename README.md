@@ -16,10 +16,11 @@ go install github.com/tf63/napy@latest
 ## Usage
 
 ```sh
-napy [-h] <image>
+napy [-h] [-v] <image>
 ```
 
 - `-h`, `--help`: show usage
+- `-v`, `--version`: show version
 
 Options must come before the image path.
 
