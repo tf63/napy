@@ -107,6 +107,7 @@ golangci-lint
 go doc
 go list
 go test
+go tool cover
 go build
 ```
 

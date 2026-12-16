@@ -26,6 +26,7 @@
     { "command": "go doc" },
     { "command": "go list" },
     { "command": "go test" },
+    { "command": "go tool cover" },
     { "command": "go build" },
     { "command": "git add" },
     { "command": "git commit" },
