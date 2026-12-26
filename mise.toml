@@ -4,6 +4,7 @@ go = "1.27.5"
 "npm:lefthook" = "1.11.14"
 "npm:oxfmt" = "0.68.0"
 "go:github.com/tf63/vetol/cmd/vetol" = "v0.1.0"
+"go:github.com/tf63/napy" = "v0.1.0"
 
 [hooks]
 postinstall = "lefthook install"
