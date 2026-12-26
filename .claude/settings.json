@@ -1,71 +1,124 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "permissions": {
-    "allow": [
-      "Bash(ls:*)",
-      "Bash(tree:*)",
-      "Bash(grep:*)",
-      "Bash(rg:*)",
-      "Bash(xargs grep:*)",
-      "Bash(xargs rg:*)",
-      "Bash(touch:*)",
-      "Bash(cp -n:*)",
-      "Bash(mv:*)",
-      "Bash(mkdir:*)",
-      "Bash(find:*)",
-      "Bash(head:*)",
-      "Bash(tail:*)",
-      "Bash(pwd:*)",
-      "Bash(wc -l:*)",
-      "Bash(trash:*)",
-      "Bash(sort:*)",
-      "Bash(true:*)",
-      "Bash(false:*)",
-      "Bash(golangci-lint:*)",
-      "Bash(go doc:*)",
-      "Bash(go list:*)",
-      "Bash(go test:*)",
-      "Bash(go tool cover)",
-      "Bash(go build:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git show:*)",
-      "Bash(git log:*)",
-      "Bash(git branch -a)",
-      "Bash(gh pr view:*)",
-      "Bash(gh pr diff:*)",
-      "Bash(gh pr list:*)",
-      "WebFetch(domain:zenn.dev)",
-      "WebFetch(domain:qiita.com)",
-      "WebFetch(domain:stackoverflow.com)"
-    ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(gh pr create:*)",
-      "Bash(gh pr review:*)",
-      "Bash(gh pr comment:*)",
-      "Bash(gh pr edit:*)",
-      "Bash(gh api:*)"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Agent(Plan)",
-      "Agent(Explore)",
-      "Agent(WebFetch)",
-      "Agent(claude)",
-      "Agent(statusline-setup)",
-      "Agent(claude-code-guide)",
-      "Agent(general-purpose)"
-    ]
-  },
   "plansDirectory": ".claude/plans",
   "autoMemoryDirectory": ".claude/memories",
   "enabledMcpjsonServers": [],
   "disabledMcpjsonServers": [],
+  "env": {
+    "BASH_MAX_OUTPUT_LENGTH": "10000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "10000",
+    "RIPGREP_CONFIG_PATH": ".claude/.ripgreprc",
+    "VETOL_CONFIG_PATH": ".claude/vetol.json"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(cat *)",
+      "Bash(echo *)",
+      "Bash(ls *)",
+      "Bash(tree *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(touch *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(mkdir *)",
+      "Bash(find *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(cut *)",
+      "Bash(pwd *)",
+      "Bash(wc *)",
+      "Bash(sort *)",
+      "Bash(true *)",
+      "Bash(false *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git log *)",
+      "Bash(git branch *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr list *)",
+
+      "Bash(golangci-lint *)",
+      "Bash(go doc *)",
+      "Bash(go list *)",
+      "Bash(go test *)",
+      "Bash(go build *)",
+      "Bash(go tool cover *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr review *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr edit *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/.git)",
+      "Agent(Plan)",
+      "Agent(Explore)",
+      "Agent(claude)",
+      "Agent(statusline-setup)",
+      "Agent(general-purpose)",
+      "LSP",
+      "ExitPlanMode"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "mkdir *",
+      "cp *",
+      "mv *",
+      "git add *",
+      "git commit *",
+      "git status *",
+      "git diff *",
+      "git show *",
+      "git log *",
+      "git branch *",
+      "git push *",
+      "gh pr view *",
+      "gh pr diff *",
+      "gh pr list *",
+      "gh pr create *",
+      "gh pr review *",
+      "gh pr comment *",
+      "gh pr edit *",
+
+      "golangci-lint *",
+      "go test *",
+      "go build *",
+      "go list *",
+      "go doc *",
+      "go tool cover *"
+    ],
+    "filesystem": {
+      "denyWrite": ["~/"],
+      "denyRead": ["~/"],
+      "allowRead": ["./", "~/.claude/projects"]
+    }
+  },
   "enabledPlugins": {
-    "gopls-lsp@claude-plugins-official": true
+    "gopls-lsp@claude-plugins-official": true,
+    "base-plugin@tf63": true,
+    "hook-read-plugin@tf63": true,
+    "hook-vetol-plugin@tf63": true,
+    "hook-bash-plugin@tf63": true,
+    "rule-base-plugin@tf63": true,
+    "rule-go-plugin@tf63": true
+  },
+  "extraKnownMarketplaces": {
+    "tf63": {
+      "source": { "source": "github", "repo": "tf63/claude-marketplace" }
+    }
   }
 }
